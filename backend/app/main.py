@@ -17,7 +17,7 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# CORS — allow React dev server
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -26,14 +26,13 @@ app.add_middleware(
         "http://127.0.0.1:5173",
         "http://localhost:8080",
         "http://127.0.0.1:8080",
-        "null",  # file:// origin
+        "null",  
     ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Register routers
 app.include_router(search.router)
 app.include_router(compare.router)
 app.include_router(stats.router)

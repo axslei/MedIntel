@@ -18,9 +18,6 @@ from ..models import Service, Price, PriceHistory, Clinic
 router = APIRouter(prefix="/api/compare", tags=["compare"])
 
 
-# ─────────────────────────────────────────────
-# Mode A: single service vs all clinics
-# ─────────────────────────────────────────────
 @router.get("/service/{service_id}")
 async def compare_service(
     service_id: str = Path(...),
@@ -50,7 +47,7 @@ async def compare_service(
     if not raw_rows:
         return {"service": {"id": service.id, "name_ru": service.name_ru}, "clinics": [], "stats": {}}
 
-    # Deduplicate: keep only the lowest price for each clinic
+
     seen_clinics = set()
     rows = []
     for row in raw_rows:
@@ -111,9 +108,6 @@ async def compare_service(
     }
 
 
-# ─────────────────────────────────────────────
-# Mode B: category matrix (services × clinics)
-# ─────────────────────────────────────────────
 @router.get("/matrix")
 async def compare_matrix(
     category: Optional[str] = Query(None),
@@ -127,7 +121,7 @@ async def compare_matrix(
     Price matrix: services × clinics pivot table.
     Each cell = price_kzt or null if clinic doesn't offer the service.
     """
-    # Get all relevant clinics
+
     clinic_query = db.query(Clinic)
     if city:
         clinic_query = clinic_query.filter(Clinic.city.ilike(f"%{city}%"))
@@ -137,7 +131,7 @@ async def compare_matrix(
     all_clinics = clinic_query.all()
     clinic_id_set = {c.clinic_id for c in all_clinics}
 
-    # Get services to show
+
     svc_query = db.query(Service.id)
     if category:
         svc_query = svc_query.filter(Service.category.ilike(f"%{category}%"))
@@ -145,7 +139,7 @@ async def compare_matrix(
         ids_list = [s.strip() for s in service_ids.split(",")]
         svc_query = svc_query.filter(Service.id.in_(ids_list))
 
-    # Get services that have at least 2 clinic prices (interesting for matrix)
+
     services_with_prices = (
         db.query(Price.service_id, func.count(Price.clinic_id).label("cnt"))
         .filter(Price.clinic_id.in_(clinic_id_set))
@@ -159,14 +153,14 @@ async def compare_matrix(
     top_service_ids = [row[0] for row in services_with_prices]
 
     if service_ids:
-        # If explicit service_ids given, use those
+        
         top_service_ids = [s.strip() for s in service_ids.split(",")][:limit]
 
     services = db.query(Service).filter(Service.id.in_(top_service_ids)).all()
     svc_map = {s.id: s for s in services}
     services_ordered = [svc_map[sid] for sid in top_service_ids if sid in svc_map]
 
-    # Fetch all prices for these services
+  
     all_prices = (
         db.query(Price)
         .filter(
@@ -176,12 +170,12 @@ async def compare_matrix(
         .all()
     )
 
-    # Build price lookup: (service_id, clinic_id) → price_kzt
+   
     price_lookup: dict[tuple, float] = {}
     for p in all_prices:
         price_lookup[(p.service_id, p.clinic_id)] = p.price_kzt
 
-    # Build matrix rows
+  
     rows = []
     for svc in services_ordered:
         cells = {}
@@ -204,7 +198,7 @@ async def compare_matrix(
             "service_id": svc.id,
             "service_name": svc.name_ru,
             "category": svc.category,
-            "cells": cells,  # {clinic_id: price_kzt | null}
+            "cells": cells, 
             "row_stats": {
                 "min": min_p,
                 "max": max_p,
@@ -214,7 +208,7 @@ async def compare_matrix(
             },
         })
 
-    # Sort by spread descending (most interesting rows first)
+
     rows.sort(key=lambda r: r["row_stats"]["spread_kzt"], reverse=True)
 
     return {
@@ -231,9 +225,7 @@ async def compare_matrix(
     }
 
 
-# ─────────────────────────────────────────────
-# Price history chart data (A7)
-# ─────────────────────────────────────────────
+
 @router.get("/history/{service_id}")
 async def price_history(
     service_id: str = Path(...),
@@ -247,7 +239,7 @@ async def price_history(
     if not service:
         return {"error": "Service not found"}
 
-    # Get historical prices
+   
     hist_query = db.query(PriceHistory, Clinic).join(
         Clinic, PriceHistory.clinic_id == Clinic.clinic_id
     ).filter(PriceHistory.service_id == service_id)
@@ -257,7 +249,7 @@ async def price_history(
 
     hist_rows = hist_query.order_by(PriceHistory.source_year.asc()).all()
 
-    # Get current prices (2026)
+   
     curr_query = db.query(Price, Clinic).join(
         Clinic, Price.clinic_id == Clinic.clinic_id
     ).filter(Price.service_id == service_id)
@@ -267,7 +259,7 @@ async def price_history(
 
     curr_rows = curr_query.all()
 
-    # Build per-clinic timeline
+    
     timeline: dict[str, dict] = {}
 
     for hist, clinic in hist_rows:
@@ -284,7 +276,7 @@ async def price_history(
         cid = clinic.clinic_id
         if cid not in timeline:
             timeline[cid] = {"clinic_name": clinic.name, "city": clinic.city, "points": []}
-        # Add current year point (2026)
+        
         year = price.source_year or 2026
         if not any(p["year"] == year for p in timeline[cid]["points"]):
             timeline[cid]["points"].append({
@@ -293,7 +285,7 @@ async def price_history(
                 "source_type": price.source_type,
             })
 
-    # Sort points within each clinic
+    
     for cid in timeline:
         timeline[cid]["points"].sort(key=lambda p: p["year"])
         pts = timeline[cid]["points"]

@@ -6,10 +6,10 @@ res = c.fetchall()
 for r in res:
     print(r)
 
-# Check total prices again
+
 c.execute("SELECT COUNT(*) FROM prices")
 print("Total prices:", c.fetchone()[0])
 
-# Look for real imported services (e.g., E01)
+
 c.execute("SELECT COUNT(*) FROM services WHERE id LIKE 'svc_E%'")
 print("Real services (E01) count:", c.fetchone()[0])

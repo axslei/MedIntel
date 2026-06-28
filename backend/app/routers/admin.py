@@ -27,9 +27,7 @@ UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
-# ─────────────────────────────────────────────
-# A9: File ingest endpoint (drag-and-drop)
-# ─────────────────────────────────────────────
+
 @router.post("/ingest")
 async def ingest_document(
     file: UploadFile = File(...),
@@ -50,14 +48,14 @@ async def ingest_document(
             detail=f"Unsupported file type: {ext}. Allowed: {', '.join(allowed_extensions)}"
         )
 
-    # Save file
+
     safe_name = f"{clinic_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{ext}"
     filepath = os.path.join(UPLOAD_DIR, safe_name)
 
     with open(filepath, "wb") as f:
         shutil.copyfileobj(file.file, f)
 
-    # Run ingest
+
     result = ingest_file(filepath, clinic_id, source_year, db=db)
 
     return {
@@ -73,9 +71,7 @@ async def ingest_document(
     }
 
 
-# ─────────────────────────────────────────────
-# Web scraper trigger
-# ─────────────────────────────────────────────
+
 @router.post("/ingest/web")
 async def ingest_from_web(
     source: str = Form("invitro"),
@@ -97,10 +93,6 @@ async def ingest_from_web(
         "duration_ms": result.duration_ms,
     }
 
-
-# ─────────────────────────────────────────────
-# Unmatched queue management
-# ─────────────────────────────────────────────
 @router.get("/unmatched")
 async def list_unmatched(
     status: str = Query("pending"),
@@ -148,7 +140,7 @@ async def resolve_unmatched(
     if not service:
         raise HTTPException(status_code=404, detail="Service not found")
 
-    # Create price record
+
     price = Price(
         service_id=service_id,
         clinic_id=item.clinic_id,
@@ -161,7 +153,7 @@ async def resolve_unmatched(
     )
     db.add(price)
 
-    # Update queue item
+
     item.status = "resolved"
     item.resolved_service_id = service_id
     item.resolved_at = datetime.now()
@@ -187,9 +179,6 @@ async def ignore_unmatched(item_id: int, db: Session = Depends(get_db)):
     return {"status": "ignored", "item_id": item_id}
 
 
-# ─────────────────────────────────────────────
-# Ingest logs
-# ─────────────────────────────────────────────
 @router.get("/ingest-logs")
 async def get_ingest_logs(
     limit: int = Query(20, le=100),

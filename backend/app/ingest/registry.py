@@ -43,9 +43,7 @@ class IngestResult:
     status: str = "success"
 
 
-# ─────────────────────────────────────────────
-# Parser imports (lazy — only fails if lib missing)
-# ─────────────────────────────────────────────
+
 def _get_excel_parser():
     from .excel import parse_excel
     return parse_excel
@@ -76,9 +74,7 @@ WEB_SOURCES = {
 }
 
 
-# ─────────────────────────────────────────────
-# Core ingest function
-# ─────────────────────────────────────────────
+
 def ingest_file(
     filepath: str,
     clinic_id: str,
@@ -108,7 +104,7 @@ def ingest_file(
     def _do_ingest(db: Session):
         load_service_cache(db)
 
-        # Save raw document
+   
         try:
             raw_text = _extract_raw_text(filepath)
             file_hash = hashlib.md5(Path(filepath).read_bytes()).hexdigest()
@@ -137,7 +133,7 @@ def ingest_file(
                     result.records_skipped += 1
                     continue
 
-                # Check if this is a history record (older year)
+    
                 if source_year < 2026:
                     hist = PriceHistory(
                         service_id=match.service_id,
@@ -150,7 +146,7 @@ def ingest_file(
                     )
                     db.add(hist)
                 else:
-                    # Upsert current price (replace if exists)
+            
                     existing = db.query(Price).filter_by(
                         service_id=match.service_id,
                         clinic_id=clinic_id,
@@ -198,7 +194,7 @@ def ingest_file(
     elif result.errors:
         result.status = "partial"
 
-    # Write ingest log
+
     _save_log(result)
     return result
 
@@ -321,4 +317,4 @@ def _save_log(result: IngestResult):
             )
             db.add(log)
     except Exception:
-        pass  # logging failure should not break the main flow
+        pass  

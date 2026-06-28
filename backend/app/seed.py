@@ -10,9 +10,7 @@ from pathlib import Path
 from .database import init_db, db_session
 from .models import Service, Clinic
 
-# ─────────────────────────────────────────────
-# Demo clinic data (8 clinics)
-# ─────────────────────────────────────────────
+
 DEMO_CLINICS = [
     {
         "clinic_id": "clinic_01",
@@ -115,11 +113,9 @@ DEMO_CLINICS = [
     },
 ]
 
-# ─────────────────────────────────────────────
-# Demo services catalog (50+ entries)
-# ─────────────────────────────────────────────
+
 DEMO_SERVICES = [
-    # Лаборатория
+
     {"id": "svc_001", "name_ru": "Общий анализ крови (ОАК)", "category": "лаборатория", "specialty": "лаборатория",
      "synonyms": ["ОАК", "клинический анализ крови", "общий анализ крови", "CBC", "анализ крови общий"]},
     {"id": "svc_002", "name_ru": "Биохимический анализ крови", "category": "лаборатория", "specialty": "лаборатория",
@@ -180,7 +176,7 @@ DEMO_SERVICES = [
      "synonyms": ["B12", "кобаламин", "vitamin B12", "цианокобаламин"]},
     {"id": "svc_030", "name_ru": "Фолиевая кислота", "category": "лаборатория", "specialty": "лаборатория",
      "synonyms": ["фолиевая", "фолат", "vitamin B9", "folate"]},
-    # Диагностика
+
     {"id": "svc_031", "name_ru": "УЗИ брюшной полости", "category": "диагностика", "specialty": "диагностика",
      "synonyms": ["УЗИ живота", "ультразвук брюшная полость", "эхография брюшная полость"]},
     {"id": "svc_032", "name_ru": "УЗИ щитовидной железы", "category": "диагностика", "specialty": "диагностика",
@@ -201,7 +197,7 @@ DEMO_SERVICES = [
      "synonyms": ["СМАД", "суточный монитор давления", "холтер АД"]},
     {"id": "svc_040", "name_ru": "ЭхоКГ (эхокардиография)", "category": "диагностика", "specialty": "кардиология",
      "synonyms": ["ЭхоКГ", "ЭХОКГ", "эхокардиограмма", "УЗИ сердца"]},
-    # Приёмы
+
     {"id": "svc_041", "name_ru": "Приём терапевта первичный", "category": "приём", "specialty": "терапия",
      "synonyms": ["терапевт", "приём терапевта", "консультация терапевта", "осмотр терапевта"]},
     {"id": "svc_042", "name_ru": "Приём педиатра первичный", "category": "приём", "specialty": "педиатрия",
@@ -222,7 +218,7 @@ DEMO_SERVICES = [
      "synonyms": ["дерматолог", "консультация дерматолога", "кожный врач"]},
     {"id": "svc_050", "name_ru": "Приём офтальмолога первичный", "category": "приём", "specialty": "офтальмология",
      "synonyms": ["офтальмолог", "окулист", "консультация офтальмолога"]},
-    # Additional
+
     {"id": "svc_051", "name_ru": "Тироксин свободный (Т4 св.)", "category": "лаборатория", "specialty": "эндокринология",
      "synonyms": ["Т4", "T4", "свободный тироксин", "FT4"]},
     {"id": "svc_052", "name_ru": "Трийодтиронин свободный (Т3 св.)", "category": "лаборатория", "specialty": "эндокринология",
@@ -245,18 +241,15 @@ DEMO_SERVICES = [
      "synonyms": ["ЩФ", "ALP", "alkaline phosphatase", "щелочная фосфотаза"]},
 ]
 
-# ─────────────────────────────────────────────
-# Demo price data (history + current)
-# ─────────────────────────────────────────────
 DEMO_PRICES_2024 = [
-    # clinic_01 historical (2024 Word doc prices)
+
     {"clinic_id": "clinic_01", "service_id": "svc_001", "price": 2800},
     {"clinic_id": "clinic_01", "service_id": "svc_002", "price": 7200},
     {"clinic_id": "clinic_01", "service_id": "svc_003", "price": 1100},
     {"clinic_id": "clinic_01", "service_id": "svc_031", "price": 10500},
     {"clinic_id": "clinic_01", "service_id": "svc_034", "price": 4500},
     {"clinic_id": "clinic_01", "service_id": "svc_041", "price": 5000},
-    # clinic_02 historical
+  
     {"clinic_id": "clinic_02", "service_id": "svc_001", "price": 2600},
     {"clinic_id": "clinic_02", "service_id": "svc_002", "price": 6800},
     {"clinic_id": "clinic_02", "service_id": "svc_003", "price": 1000},
@@ -264,7 +257,7 @@ DEMO_PRICES_2024 = [
 ]
 
 DEMO_PRICES_2026 = [
-    # clinic_01 — 2026 current
+ 
     {"clinic_id": "clinic_01", "service_id": "svc_001", "price": 3500, "score": 100},
     {"clinic_id": "clinic_01", "service_id": "svc_002", "price": 8500, "score": 100},
     {"clinic_id": "clinic_01", "service_id": "svc_003", "price": 1400, "score": 100},
@@ -278,7 +271,7 @@ DEMO_PRICES_2026 = [
     {"clinic_id": "clinic_01", "service_id": "svc_035", "price": 6000, "score": 100},
     {"clinic_id": "clinic_01", "service_id": "svc_041", "price": 6500, "score": 100},
     {"clinic_id": "clinic_01", "service_id": "svc_042", "price": 6000, "score": 100},
-    # clinic_02
+
     {"clinic_id": "clinic_02", "service_id": "svc_001", "price": 3200, "score": 100},
     {"clinic_id": "clinic_02", "service_id": "svc_002", "price": 7800, "score": 100},
     {"clinic_id": "clinic_02", "service_id": "svc_003", "price": 1250, "score": 100},
@@ -289,7 +282,7 @@ DEMO_PRICES_2026 = [
     {"clinic_id": "clinic_02", "service_id": "svc_034", "price": 5000, "score": 100},
     {"clinic_id": "clinic_02", "service_id": "svc_041", "price": 5800, "score": 100},
     {"clinic_id": "clinic_02", "service_id": "svc_043", "price": 6500, "score": 100},
-    # clinic_03 (Астана)
+
     {"clinic_id": "clinic_03", "service_id": "svc_001", "price": 3000, "score": 100},
     {"clinic_id": "clinic_03", "service_id": "svc_002", "price": 7500, "score": 100},
     {"clinic_id": "clinic_03", "service_id": "svc_003", "price": 1150, "score": 100},
@@ -298,19 +291,19 @@ DEMO_PRICES_2026 = [
     {"clinic_id": "clinic_03", "service_id": "svc_031", "price": 10800, "score": 100},
     {"clinic_id": "clinic_03", "service_id": "svc_034", "price": 5200, "score": 100},
     {"clinic_id": "clinic_03", "service_id": "svc_041", "price": 6000, "score": 100},
-    # clinic_04 (Астана)
+
     {"clinic_id": "clinic_04", "service_id": "svc_001", "price": 3100, "score": 100},
     {"clinic_id": "clinic_04", "service_id": "svc_002", "price": 8000, "score": 100},
     {"clinic_id": "clinic_04", "service_id": "svc_003", "price": 1300, "score": 100},
     {"clinic_id": "clinic_04", "service_id": "svc_034", "price": 4800, "score": 100},
     {"clinic_id": "clinic_04", "service_id": "svc_041", "price": 5500, "score": 100},
-    # clinic_05 (Шымкент)
+
     {"clinic_id": "clinic_05", "service_id": "svc_001", "price": 2900, "score": 100},
     {"clinic_id": "clinic_05", "service_id": "svc_002", "price": 7000, "score": 100},
     {"clinic_id": "clinic_05", "service_id": "svc_003", "price": 1100, "score": 100},
     {"clinic_id": "clinic_05", "service_id": "svc_034", "price": 4600, "score": 100},
     {"clinic_id": "clinic_05", "service_id": "svc_041", "price": 5000, "score": 100},
-    # clinic_06 (Лаб Плюс — самая дешёвая для демо)
+
     {"clinic_id": "clinic_06", "service_id": "svc_001", "price": 2800, "score": 100},
     {"clinic_id": "clinic_06", "service_id": "svc_002", "price": 7200, "score": 100},
     {"clinic_id": "clinic_06", "service_id": "svc_003", "price": 1050, "score": 100},
@@ -333,7 +326,7 @@ DEMO_PRICES_2026 = [
     {"clinic_id": "clinic_06", "service_id": "svc_034", "price": 4200, "score": 100},
     {"clinic_id": "clinic_06", "service_id": "svc_035", "price": 5000, "score": 100},
     {"clinic_id": "clinic_06", "service_id": "svc_041", "price": 5500, "score": 100},
-    # clinic_07
+
     {"clinic_id": "clinic_07", "service_id": "svc_001", "price": 3100, "score": 100},
     {"clinic_id": "clinic_07", "service_id": "svc_002", "price": 7600, "score": 100},
     {"clinic_id": "clinic_07", "service_id": "svc_003", "price": 1200, "score": 100},
@@ -342,7 +335,7 @@ DEMO_PRICES_2026 = [
     {"clinic_id": "clinic_07", "service_id": "svc_031", "price": 10500, "score": 100},
     {"clinic_id": "clinic_07", "service_id": "svc_034", "price": 4900, "score": 100},
     {"clinic_id": "clinic_07", "service_id": "svc_041", "price": 5800, "score": 100},
-    # clinic_08
+
     {"clinic_id": "clinic_08", "service_id": "svc_001", "price": 3100, "score": 100},
     {"clinic_id": "clinic_08", "service_id": "svc_002", "price": 7800, "score": 100},
     {"clinic_id": "clinic_08", "service_id": "svc_003", "price": 1350, "score": 100},
@@ -364,20 +357,20 @@ def seed():
     print("[*] Seeding MedIntel database...")
 
     with db_session() as db:
-        # Insert clinics
+   
         for c in DEMO_CLINICS:
             if not db.query(Clinic).filter(Clinic.clinic_id == c["clinic_id"]).first():
                 db.add(Clinic(**c))
         print(f"  [+] {len(DEMO_CLINICS)} clinics added")
 
-        # Insert services
+
         for s in DEMO_SERVICES:
             synonyms = s.pop("synonyms", [])
             if not db.query(Service).filter(Service.id == s["id"]).first():
                 db.add(Service(**s, synonyms=json.dumps(synonyms, ensure_ascii=False)))
         print(f"  [+] {len(DEMO_SERVICES)} services added")
 
-        # Insert 2024 historical prices
+
         from .models import PriceHistory
         for p in DEMO_PRICES_2024:
             db.add(PriceHistory(
@@ -391,7 +384,7 @@ def seed():
             ))
         print(f"  [+] {len(DEMO_PRICES_2024)} historical prices (2024) added")
 
-        # Insert current prices
+
         from .models import Price
         from datetime import timezone
         for p in DEMO_PRICES_2026:

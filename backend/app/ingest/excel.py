@@ -6,17 +6,15 @@ Handles .xlsx and .xls with per-clinic config.
 import re
 from typing import Iterator
 
-# Per-clinic header config: header_row (1-indexed), name_col (0-indexed), price_col (0-indexed)
-# Structure for Clinic 6: Row 13 = col headers, data from row 14
-# Columns: 0=№, 1=KOD, 2=Название, 3=Специальность, 4=Тариф(цена), 5..=prices per category
+
 CLINIC_CONFIGS: dict[str, dict] = {
-    # Clinic 6: 12 cols, header at row 13, name=col2, price=col4
+
     "clinic_06": {"header_row": 13, "name_col": 2, "price_col": 5},
-    # Clinic 7: similar structure (XLS), will be auto-detected
+
     "clinic_07": {"header_row": 13, "name_col": 2, "price_col": 4},
-    # Clinic 8: similar structure
+
     "clinic_08": {"header_row": 13, "name_col": 2, "price_col": 4},
-    # Default fallback
+
     "_default":  {"header_row": 1, "name_col": 0, "price_col": 1},
 }
 
@@ -65,11 +63,11 @@ def parse_excel(filepath: str, clinic_id: str, source_year: int = 2026):
         import openpyxl
         wb = openpyxl.load_workbook(filepath, data_only=True)
     except Exception:
-        # Fallback to xlrd for old .xls
+
         yield from _parse_xls(filepath, clinic_id, source_year)
         return
 
-    # Use the first non-empty sheet, or the one most likely to be a price list
+
     target_ws = None
     for ws in wb.worksheets:
         if ws.max_row > 5:
@@ -99,7 +97,7 @@ def parse_excel(filepath: str, clinic_id: str, source_year: int = 2026):
             continue
 
         name_str = str(raw_name).strip()
-        # Skip section headers (all caps, no price)
+  
         if len(name_str) < 3 or name_str.isupper() and not raw_price:
             continue
 

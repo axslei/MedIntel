@@ -10,7 +10,7 @@ import json
 from typing import Iterator
 from dataclasses import dataclass
 
-# Runtime imports (installed separately)
+
 try:
     import httpx
     from bs4 import BeautifulSoup
@@ -45,7 +45,7 @@ def scrape_invitro():
     try:
         items = asyncio.run(_async_scrape())
     except RuntimeError:
-        # Already in event loop (e.g. in Jupyter / FastAPI context)
+       
         import nest_asyncio
         nest_asyncio.apply()
         items = asyncio.run(_async_scrape())
@@ -70,7 +70,7 @@ async def _async_scrape() -> list[dict]:
             resp = await client.get(CATALOG_URL)
             resp.raise_for_status()
         except Exception as e:
-            # Try alternative URL
+           
             try:
                 alt_url = f"{BASE_URL}/catalog/"
                 resp = await client.get(alt_url)
@@ -80,7 +80,7 @@ async def _async_scrape() -> list[dict]:
 
         soup = BeautifulSoup(resp.text, "html.parser")
 
-        # Pattern 1: look for price items in common class names
+     
         items = (
             soup.select(".catalog-item") or
             soup.select(".service-item") or
@@ -101,7 +101,7 @@ async def _async_scrape() -> list[dict]:
                     if name and price:
                         results.append({"name": name, "price": price, "url": url})
         else:
-            # Pattern 2: table-based layout
+            
             for table in soup.find_all("table")[:5]:
                 for row in table.find_all("tr")[1:MAX_ITEMS]:
                     cells = row.find_all(["td", "th"])

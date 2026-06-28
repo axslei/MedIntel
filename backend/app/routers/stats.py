@@ -32,7 +32,7 @@ async def coverage_stats(db: Session = Depends(get_db)):
         UnmatchedQueue.status == "pending"
     ).scalar() or 0
 
-    # City breakdown
+  
     city_rows = (
         db.query(Clinic.city, func.count(distinct(Price.id)).label("price_count"))
         .join(Price, Clinic.clinic_id == Price.clinic_id)
@@ -41,11 +41,11 @@ async def coverage_stats(db: Session = Depends(get_db)):
     )
     cities = {row[0] or "Не указан": row[1] for row in city_rows}
 
-    # Source type breakdown
+   
     doc_count = db.query(func.count(Price.id)).filter(Price.source_type == "document").scalar() or 0
     web_count = db.query(func.count(Price.id)).filter(Price.source_type == "web").scalar() or 0
 
-    # Category breakdown (prices by category)
+
     category_rows = (
         db.query(Service.category, func.count(Price.id).label("cnt"))
         .join(Price, Service.id == Price.service_id)
@@ -54,7 +54,7 @@ async def coverage_stats(db: Session = Depends(get_db)):
     )
     categories = {row[0] or "Прочее": row[1] for row in category_rows}
 
-    # Recent ingest logs
+  
     recent_logs = (
         db.query(IngestLog)
         .order_by(IngestLog.started_at.desc())
@@ -72,7 +72,7 @@ async def coverage_stats(db: Session = Depends(get_db)):
         for log in recent_logs
     ]
 
-    # Average match score
+ 
     avg_score_row = db.query(func.avg(Price.match_score)).filter(Price.match_score.isnot(None)).scalar()
     avg_match_score = round(float(avg_score_row), 1) if avg_score_row else 0
 
@@ -106,7 +106,7 @@ async def list_clinics(
         query = query.filter(Clinic.city.ilike(f"%{city}%"))
     clinics = query.all()
 
-    # Get price count per clinic
+   
     price_counts = dict(
         db.query(Price.clinic_id, func.count(Price.id))
         .group_by(Price.clinic_id)

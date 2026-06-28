@@ -37,12 +37,9 @@ def _freshness_label(parsed_at: datetime | None) -> str:
         return "stale"
 
 
-# ─────────────────────────────────────────────
-# A5: Suggest endpoint (autocomplete)
-# ─────────────────────────────────────────────
 @router.get("/services/suggest")
 async def suggest_services(
-    q: str = Query(..., min_length=1),
+    q: str = Query("", min_length=0),
     limit: int = Query(10, le=30),
     db: Session = Depends(get_db),
 ):
@@ -54,17 +51,30 @@ async def suggest_services(
         load_service_cache(db)
 
     cleaned = _clean(q)
+    if not cleaned:
+        services = db.query(Service).order_by(Service.name_ru).limit(limit).all()
+        return [
+            {
+                "id": svc.id,
+                "name_ru": svc.name_ru,
+                "category": svc.category,
+                "specialty": svc.specialty,
+                "score": 100.0,
+            }
+            for svc in services
+        ]
+
     choices = {i: e["match_name"] for i, e in enumerate(_service_cache)}
 
     results = process.extract(
         cleaned,
         choices,
         scorer=fuzz.token_set_ratio,
-        limit=limit * 3,  # over-fetch to deduplicate
+        limit=limit * 3,  
         score_cutoff=40,
     )
 
-    # Deduplicate by service_id, take highest score
+   
     seen: dict[str, float] = {}
     for _text, score, idx in results:
         entry = _service_cache[idx]
@@ -72,11 +82,11 @@ async def suggest_services(
         if sid not in seen or seen[sid] < score:
             seen[sid] = score
 
-    # Load full service details for top results
+    
     top_ids = sorted(seen, key=lambda k: seen[k], reverse=True)[:limit]
     services = db.query(Service).filter(Service.id.in_(top_ids)).all()
 
-    # Order by match score
+    
     svc_map = {s.id: s for s in services}
     ordered = [svc_map[sid] for sid in top_ids if sid in svc_map]
 
@@ -92,9 +102,6 @@ async def suggest_services(
     ]
 
 
-# ─────────────────────────────────────────────
-# A5: Search endpoint
-# ─────────────────────────────────────────────
 @router.get("/search")
 async def search_prices(
     service_id: Optional[str] = Query(None),
@@ -112,7 +119,7 @@ async def search_prices(
     Search prices for a given service.
     Returns list of clinics with prices, match scores, freshness.
     """
-    # Resolve service_id from q if not provided
+    
     if not service_id and q:
         if not _service_cache:
             load_service_cache(db)
@@ -140,7 +147,7 @@ async def search_prices(
     if max_price:
         query = query.filter(Price.price_kzt <= max_price)
 
-    # Freshness filter
+    
     if freshness == "fresh":
         cutoff = datetime.now() - timedelta(days=FRESHNESS_FRESH_DAYS)
         query = query.filter(Price.parsed_at >= cutoff)
@@ -150,7 +157,7 @@ async def search_prices(
 
     raw_rows = query.all()
 
-    # Deduplicate by clinic_id (keep lowest price)
+  
     best_prices = {}
     for price, clinic in raw_rows:
         cid = clinic.clinic_id
@@ -159,7 +166,7 @@ async def search_prices(
 
     deduped_rows = list(best_prices.values())
 
-    # Apply sorting in python since we aggregated
+
     if sort_by == "price":
         deduped_rows.sort(key=lambda x: x[0].price_kzt)
     elif sort_by == "date":
@@ -192,7 +199,7 @@ async def search_prices(
             "freshness": _freshness_label(price.parsed_at),
         })
 
-    # Compute stats
+
     stats = {}
     if prices_list:
         stats = {

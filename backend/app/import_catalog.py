@@ -65,12 +65,11 @@ def import_catalog(filepath: str, dry_run: bool = False) -> int:
 
     ws = wb.active
 
-    # Peek at row 1 to detect column layout
+   
     header_row = list(ws.iter_rows(min_row=1, max_row=1, values_only=True))[0]
     header_lower = [str(c).lower().strip() if c else "" for c in header_row]
     print(f"Columns found: {header_lower}")
 
-    # Detect columns by name
     name_col = next(
         (i for i, h in enumerate(header_lower)
          if any(kw in h for kw in ["name_ru", "наименование", "название", "name"])),
@@ -87,7 +86,7 @@ def import_catalog(filepath: str, dry_run: bool = False) -> int:
         None
     )
 
-    # Fallback: known structure ID(0) | Specialty(1) | Code(2) | Name_ru(3) | TarificatrCode(4)
+    
     if name_col is None:
         name_col = 3
     if spec_col is None:
@@ -118,13 +117,12 @@ def import_catalog(filepath: str, dry_run: bool = False) -> int:
         if len(name_ru) < 3:
             continue
 
-        # Build unique service ID from TarificatrCode
         if tarificator_code and tarificator_code not in ("None", ""):
             service_id = "svc_" + tarificator_code.replace(".", "_").replace("-", "_")
         else:
             service_id = "svc_" + hashlib.md5(name_ru.encode("utf-8")).hexdigest()[:10]
 
-        # Skip duplicates within this file
+      
         if service_id in seen_ids:
             continue
         seen_ids.add(service_id)

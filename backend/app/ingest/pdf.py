@@ -7,7 +7,7 @@ import re
 from typing import Iterator
 
 
-# Price regex: match "Service name ... 1 200" or "Service name 1200₸"
+
 PRICE_LINE_RE = re.compile(
     r"^(.{5,150?}?)\s+([\d][\d\s]{1,9})\s*(?:₸|тенге|тг|KZT)?",
     re.MULTILINE | re.IGNORECASE,
@@ -32,12 +32,12 @@ def _is_section_header(text: str) -> bool:
     text = text.strip()
     if len(text) < 3:
         return True
-    # All uppercase or ends with colon → header
+ 
     if text.isupper() and len(text) > 4:
         return True
     if text.endswith(":"):
         return True
-    # Contains no letters
+
     if not any(c.isalpha() for c in text):
         return True
     return False
@@ -58,17 +58,17 @@ def parse_pdf(filepath: str, clinic_id: str, source_year: int = 2026):
     try:
         with pdfplumber.open(filepath) as pdf:
             for page in pdf.pages:
-                # Strategy 1: table extraction
+              
                 tables = page.extract_tables()
                 if tables:
                     for table in tables:
                         yield from _parse_table(table, clinic_id, source_year, filepath)
                 else:
-                    # Strategy 2: regex on raw text
+                   
                     text = page.extract_text() or ""
                     yield from _parse_text(text, clinic_id, source_year, filepath)
     except Exception as e:
-        # Graceful degradation — caller logs the error
+       
         return
 
 
@@ -82,7 +82,7 @@ def _parse_table(table: list[list], clinic_id: str, source_year: int, filepath: 
     if not table or len(table) < 2:
         return
 
-    # Find header row (first row) to identify columns
+   
     header = [str(c).lower() if c else "" for c in table[0]]
 
     name_col = next(
@@ -137,7 +137,6 @@ def _parse_text(text: str, clinic_id: str, source_year: int, filepath: str):
         if len(line) < 5:
             continue
 
-        # Try splitting last token as price
         parts = line.rsplit(None, 1)
         if len(parts) == 2:
             candidate_price = _clean_price(parts[1])

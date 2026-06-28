@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from .models import Service, UnmatchedQueue
 
-FUZZY_THRESHOLD = 85  # score below this → unmatched_queue
+FUZZY_THRESHOLD = 85 
 TOP_SUGGESTIONS = 3
 
 
@@ -21,13 +21,11 @@ TOP_SUGGESTIONS = 3
 class MatchResult:
     service_id: Optional[str]
     name_ru: Optional[str]
-    score: float  # 0-100
-    method: str   # "exact" | "fuzzy" | "unmatched"
+    score: float  
+    method: str  
 
 
-# ─────────────────────────────────────────────
-# Cache of all services (loaded once per ingest run)
-# ─────────────────────────────────────────────
+
 _service_cache: list[dict] = []
 
 
@@ -56,7 +54,7 @@ def _clean(text: str) -> str:
     text = text.lower().strip()
     text = re.sub(r"[«»\"'()\[\]]", "", text)
     text = re.sub(r"\s+", " ", text)
-    # common abbreviation expansions
+  
     text = text.replace("оак", "общий анализ крови")
     text = text.replace("бак", "биохимический анализ крови")
     return text
@@ -75,12 +73,11 @@ def normalize(raw_name: str) -> MatchResult:
 
     cleaned = _clean(raw_name)
 
-    # 1. Exact match
+ 
     for entry in _service_cache:
         if entry["match_name"] == cleaned:
             return MatchResult(entry["service_id"], entry["name_ru"], 100.0, "exact")
 
-    # 2. Fuzzy match using token_set_ratio (handles word-order differences)
     choices = {i: e["match_name"] for i, e in enumerate(_service_cache)}
     results = process.extract(
         cleaned,
@@ -91,7 +88,7 @@ def normalize(raw_name: str) -> MatchResult:
     )
 
     if results:
-        # rapidfuzz 3.x returns (match_text, score, key)
+      
         _match_text, best_score, best_idx = results[0]
         if best_score >= FUZZY_THRESHOLD:
             entry = _service_cache[best_idx]
@@ -108,7 +105,7 @@ def get_top_suggestions(raw_name: str, n: int = TOP_SUGGESTIONS) -> list[dict]:
     choices = {i: e["match_name"] for i, e in enumerate(_service_cache)}
     results = process.extract(cleaned, choices, scorer=fuzz.token_set_ratio, limit=n)
     out = []
-    # rapidfuzz 3.x returns (match_text, score, key)
+ 
     for _text, score, idx in results:
         e = _service_cache[idx]
         out.append({"service_id": e["service_id"], "name_ru": e["name_ru"], "score": round(score, 1)})

@@ -38,7 +38,7 @@ def main():
         files = [f for f in dir_path.iterdir() if f.suffix.lower() in SUPPORTED]
         print(f"\n Ingesting {len(files)} files from {args.dir}")
         for f in files:
-            # Try to auto-detect clinic from filename
+           
             clinic_id = _guess_clinic(f.name) or args.clinic
             year = _guess_year(f.name) or args.year
             print(f"\n  -> {f.name} (clinic={clinic_id}, year={year})")
@@ -70,7 +70,7 @@ def _guess_clinic(filename: str) -> str | None:
     m = re.search(r"[Кк]линика\s*(\d+)", filename)
     if m:
         return f"clinic_{int(m.group(1)):02d}"
-    # Invitro
+    
     if "invitro" in filename.lower():
         return "invitro_kz"
     return None

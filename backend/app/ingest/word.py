@@ -54,13 +54,13 @@ def parse_word(filepath: str, clinic_id: str, source_year: int = 2026):
 
     found_any = False
 
-    # Strategy 1: Tables
+
     for table in doc.tables:
         rows = table.rows
         if len(rows) < 2:
             continue
 
-        # Detect columns from header row
+
         header_cells = [cell.text.lower().strip() for cell in rows[0].cells]
         name_col = next(
             (i for i, h in enumerate(header_cells)
@@ -101,7 +101,7 @@ def parse_word(filepath: str, clinic_id: str, source_year: int = 2026):
     if found_any:
         return
 
-    # Strategy 2: Paragraph text fallback (tab-separated or dotted lines)
+
     price_re = re.compile(r"^(.{5,150}?)\s{2,}([\d][\d\s,.]{1,9})\s*(?:₸|тенге|тг)?$")
     for para in doc.paragraphs:
         text = para.text.strip()
